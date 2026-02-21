@@ -1,0 +1,62 @@
+plugins {
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+    id 'java'
+}
+
+ext {
+    springBootVersion = '2.7.18'
+    cordaVersion = '4.8' // Using a stable version for external client compatibility
+}
+
+group = 'net.corda.explorer'
+version = '0.0.1-SNAPSHOT'
+sourceCompatibility = '1.8'
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.deprecation = true
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://download.corda.net/maven/corda-releases'
+    }
+    maven {
+        url 'https://download.corda.net/maven/corda-dependencies'
+    }
+    maven {
+        url 'https://jitpack.io'
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-logging'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    
+    // Corda RPC Client dependencies
+    implementation "net.corda:corda-rpc:$cordaVersion"
+    implementation "net.corda:corda-core:$cordaVersion"
+    
+    // Test dependencies
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+bootJar {
+    archiveBaseName = 'corda-explorer-backend'
+    archiveVersion = version
+    launchScript()
+}
+
+bootRun {
+    jvmArgs = [
+        "--add-opens", "java.base/java.time=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED",
+        "--add-opens", "java.base/java.util=ALL-UNNAMED",
+        "--add-opens", "java.base/java.io=ALL-UNNAMED"
+    ]
+}
+
+// Configure CORS for React UI integration
