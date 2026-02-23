@@ -1,17 +1,26 @@
 plugins {
-    id 'org.springframework.boot' version '2.7.18'
-    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+    id 'org.springframework.boot' version '3.3.0'
+    id 'io.spring.dependency-management' version '1.1.4'
     id 'java'
+    id 'org.jetbrains.kotlin.jvm' version '1.9.22'
 }
 
+
+
 ext {
-    springBootVersion = '2.7.18'
-    cordaVersion = '4.8' // Using a stable version for external client compatibility
+    springBootVersion = '3.3.0'
+    cordaVersion = '4.12' // Upgrading to support Java 17
+    set('kotlin.version', '1.9.22') // Enforce Kotlin 1.9 for Corda 4.12+ compatibility
+    set('liquibase.version', '4.20.0') // Enforce Liquibase version matching Corda
+    set('h2.version', '2.2.224') // Enforce H2 version matching Corda
+    set('hikaricp.version', '5.1.0') // Enforce HikariCP version matching Corda
+    set('netty.version', '4.1.130.Final') // Enforce Netty version matching Corda (High)
+    set('guava.version', '33.1.0-jre') // Enforce Guava version matching Corda
 }
 
 group = 'net.corda.explorer'
 version = '0.0.1-SNAPSHOT'
-sourceCompatibility = '1.8'
+sourceCompatibility = '17'
 
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
@@ -29,6 +38,13 @@ repositories {
     maven {
         url 'https://jitpack.io'
     }
+    maven {
+        url 'https://repo.gradle.org/gradle/libs-releases'
+    }
+}
+
+configurations {
+    quasar
 }
 
 dependencies {
@@ -36,12 +52,30 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-logging'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     
+    // Kotlin override for Corda 4.12+ compatibility
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+    implementation "org.jetbrains.kotlin:kotlin-reflect:1.9.22"
+
+    // Quasar for @Suspendable
+    quasar "co.paralleluniverse:quasar-core:0.9.0_r3"
+    testImplementation "co.paralleluniverse:quasar-core:0.9.0_r3"
+
     // Corda RPC Client dependencies
     implementation "net.corda:corda-rpc:$cordaVersion"
     implementation "net.corda:corda-core:$cordaVersion"
+    implementation "net.corda:corda-finance-workflows:$cordaVersion"
+    implementation "net.corda:corda-finance-contracts:$cordaVersion"
     
     // Test dependencies
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation "net.corda:corda-node-driver:$cordaVersion"
+    testImplementation "net.corda:corda-node:$cordaVersion" // For WritableTransactionStorage
+    testImplementation "net.corda:corda-test-utils:$cordaVersion" // For TestIdentity, DummyContract etc.
+    testImplementation "net.corda:corda-core-test-utils:$cordaVersion" // Trying alternative name
+
+    // JUnit 4 support
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.8.2'
 }
 
 bootJar {
@@ -58,5 +92,7 @@ bootRun {
         "--add-opens", "java.base/java.io=ALL-UNNAMED"
     ]
 }
+
+
 
 // Configure CORS for React UI integration

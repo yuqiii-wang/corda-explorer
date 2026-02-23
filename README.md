@@ -17,8 +17,8 @@ Corda Explorer is a web-based tool for exploring Corda blockchain networks. It p
 
 ## Prerequisites
 
-- Java 8 or higher
-- Node.js 16 or higher
+- Java 17
+- Node.js 22
 - npm or yarn
 - A running Corda node with RPC access enabled
 

@@ -1,0 +1,125 @@
+apply plugin: 'org.jetbrains.kotlin.jvm'
+apply plugin: 'idea'
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://download.corda.net/maven/corda-releases'
+    }
+    maven {
+        url 'https://download.corda.net/maven/corda-dependencies'
+    }
+    maven {
+        url 'https://repo.gradle.org/gradle/libs-releases'
+    }
+}
+
+ext {
+    cordaVersion = '4.12'
+}
+
+sourceSets {
+    main {
+        kotlin {
+            srcDir file('src/main/kotlin')
+        }
+        resources {
+            srcDir file('src/main/resources')
+        }
+    }
+    test {
+        kotlin {
+            srcDir file('src/test/kotlin')
+        }
+        resources {
+            srcDir file('src/test/resources')
+        }
+    }
+}
+
+dependencies {
+    // Kotlin dependencies
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+    implementation "org.jetbrains.kotlin:kotlin-reflect:1.9.22"
+    
+    // Quasar for @Suspendable
+    implementation "co.paralleluniverse:quasar-core:0.9.0_r3"
+    
+    // Corda dependencies
+    implementation "net.corda:corda-core:$cordaVersion"
+    implementation "net.corda:corda-node:$cordaVersion"
+    implementation "net.corda:corda-rpc:$cordaVersion"
+    implementation "net.corda:corda-core-test-utils:$cordaVersion"
+    implementation "net.corda:corda-test-utils:$cordaVersion"
+    implementation "net.corda:corda-node-driver:$cordaVersion"
+    implementation "net.corda:corda-finance-contracts:$cordaVersion"
+    implementation "net.corda:corda-finance-workflows:$cordaVersion"
+    implementation "net.corda:corda-node-api:$cordaVersion"
+    
+    // Other dependencies
+    implementation "net.sf.jopt-simple:jopt-simple:5.0.4"
+    implementation "org.slf4j:slf4j-api:1.7.36"
+    implementation "org.slf4j:slf4j-simple:1.7.36"
+    implementation "io.reactivex:rxjava:1.3.8"
+    
+    // Test dependencies
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.junit.jupiter:junit-jupiter-api:5.8.2"
+    testRuntimeOnly "org.junit.vintage:junit-vintage-engine:5.8.2"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.8.2"
+    testImplementation "org.assertj:assertj-core:3.24.2"
+    
+    // Add the local workflows-trader module
+    implementation project(':src:test:trader-demo:workflows-trader')
+}
+
+compileKotlin {
+    kotlinOptions.jvmTarget = "17"
+}
+
+compileTestKotlin {
+    kotlinOptions.jvmTarget = "17"
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+idea {
+    module {
+        downloadJavadoc = true // defaults to false
+        downloadSources = true
+    }
+}
+
+task runBank(type: JavaExec, dependsOn: [compileKotlin, compileTestKotlin]) {
+    classpath = sourceSets.main.runtimeClasspath + sourceSets.test.runtimeClasspath
+    main = 'net.corda.traderdemo.TraderDemoKt'
+    args '--role'
+    args 'BANK'
+    jvmArgs = [
+        "--add-opens", "java.base/java.time=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED",
+        "--add-opens", "java.base/java.util=ALL-UNNAMED",
+        "--add-opens", "java.base/java.io=ALL-UNNAMED",
+        "-Dcorda.testing.allocates-test-ports=false"
+    ]
+}
+
+task runSeller(type: JavaExec, dependsOn: [compileKotlin, compileTestKotlin]) {
+    classpath = sourceSets.main.runtimeClasspath + sourceSets.test.runtimeClasspath
+    main = 'net.corda.traderdemo.TraderDemoKt'
+    args '--role'
+    args 'SELLER'
+    jvmArgs = [
+        "--add-opens", "java.base/java.time=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED",
+        "--add-opens", "java.base/java.util=ALL-UNNAMED",
+        "--add-opens", "java.base/java.io=ALL-UNNAMED",
+        "-Dcorda.testing.allocates-test-ports=false"
+    ]
+}

@@ -1,0 +1,80 @@
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://download.corda.net/maven/corda-releases'
+    }
+    maven {
+        url 'https://download.corda.net/maven/corda-dependencies'
+    }
+    maven {
+        url 'https://repo.gradle.org/gradle/libs-releases'
+    }
+}
+
+ext {
+    cordaVersion = '4.12'
+}
+
+sourceSets {
+    main {
+        kotlin {
+            srcDir file('src/main/kotlin')
+        }
+        resources {
+            srcDir file('src/main/resources')
+        }
+    }
+    test {
+        kotlin {
+            srcDir file('src/test/kotlin')
+        }
+        resources {
+            srcDir file('src/test/resources')
+        }
+    }
+}
+
+dependencies {
+    // Kotlin dependencies
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+    implementation "org.jetbrains.kotlin:kotlin-reflect:1.9.22"
+    
+    // Quasar for @Suspendable
+    implementation "co.paralleluniverse:quasar-core:0.9.0_r3"
+    
+    // Corda dependencies
+    implementation "net.corda:corda-core:$cordaVersion"
+    implementation "net.corda:corda-finance-contracts:$cordaVersion"
+    implementation "net.corda:corda-finance-workflows:$cordaVersion"
+    
+    // Test dependencies
+    testImplementation "net.corda:corda-node:$cordaVersion"
+    testImplementation "net.corda:corda-node-driver:$cordaVersion"
+    testImplementation "net.corda:corda-test-utils:$cordaVersion"
+    testImplementation "net.corda:corda-core-test-utils:$cordaVersion"
+    testImplementation "org.jetbrains.kotlin:kotlin-test:1.9.22"
+    testImplementation "org.junit.jupiter:junit-jupiter-api:5.8.2"
+    testImplementation "junit:junit:4.13.2"
+    testRuntimeOnly "org.junit.vintage:junit-vintage-engine:5.8.2"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.8.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.8.2"
+    testImplementation "org.assertj:assertj-core:3.24.2"
+}
+
+compileKotlin {
+    kotlinOptions.jvmTarget = "17"
+}
+
+compileTestKotlin {
+    kotlinOptions.jvmTarget = "17"
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar {
+    baseName 'corda-trader-demo-workflows'
+}

@@ -1,1 +1,14 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+        maven {
+            url 'https://download.corda.net/maven/corda-releases'
+        }
+    }
+}
+
 rootProject.name = 'corda-explorer'
+
+include 'src:test:trader-demo:workflows-trader'
+project(':src:test:trader-demo:workflows-trader').projectDir = new File(settingsDir, 'src/test/trader-demo/workflows-trader')
